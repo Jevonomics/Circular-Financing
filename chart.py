@@ -1,10 +1,10 @@
 """Draw chart.svg and chart.png from data/deals.csv. The PNG step needs Google Chrome."""
-import base64, csv, math, re, subprocess
+import base64, csv, math, re, subprocess, textwrap
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-W, H = 2400, 2200
+W, H = 2400, 2310
 BG, INK, MUTED, LINE = "#fdfcfa", "#1c1b19", "#75736f", "#d9d7d3"
 IN, BACK = "#00b48d", "#ec4235"          # money in, money promised back
 IN_SOFT, BACK_SOFT = "#a6e0d2", "#f8bdb8"  # same, not firm
@@ -109,7 +109,7 @@ t_in, t_back = total("money_in_firm_bn"), total("promised_back_firm_bn")
 add(f'<rect width="{W}" height="{H}" fill="{BG}"/>')
 text(90, 150, f'Seven investors committed <tspan fill="{IN}">{usd(round(t_in))}</tspan> to OpenAI and Anthropic.', 77, INK, 700)
 text(90, 250, f'The labs promised to spend <tspan fill="{BACK}">{usd(round(t_back))}</tspan> with them', 77, INK, 700)
-text(90, 334, "Investors that also sell to the labs; totals count confirmed amounts only; wider arrow = more money.", 37, MUTED, 600)
+text(90, 334, 'Investors that also sell to the labs; totals count firm<tspan dy="-13" font-size="24">1</tspan><tspan dy="13"> amounts only;</tspan> wider arrow = more money.', 37, MUTED, 600)
 
 x = 90
 for color, label, w in [(IN, "Money invested", 370), (BACK, "Money promised back", 470), (None, "Pale: conditional, estimated, or unconfirmed", 845), ("dash", "Amount undisclosed", 0)]:
@@ -129,18 +129,24 @@ hub("OpenAI", 620, CY, ["Microsoft", "SoftBank", "Nvidia", "Amazon"], rows, -90,
 hub("Anthropic", 1780, CY, ["Broadcom", "AMD", "Google", "Microsoft", "Amazon", "Nvidia"], rows, -90, 21, 112)
 for lab, cx in (("OpenAI", 620), ("Anthropic", 1780)):
     text(cx, 1840, f'<tspan fill="{IN}">{usd(round(total("money_in_firm_bn", lab), 1))}</tspan> in, '
-                   f'<tspan fill="{BACK}">{usd(round(total("promised_back_firm_bn", lab), 1))}</tspan> promised back (confirmed)', 44, INK, 700, "middle")
+                   f'<tspan fill="{BACK}">{usd(round(total("promised_back_firm_bn", lab), 1))}</tspan> promised back (firm)', 44, INK, 700, "middle")
 
 add(f'<path d="M90 1895H{W - 90}" stroke="{LINE}" stroke-width="3"/>')
-for i, s in enumerate([
-    "Confirmed = paid or contractually committed, as signed, including convertible loans; totals exclude pale amounts. Investments are mostly paid up front; spending runs for years.",
-    "Totals undercount: Nvidia and Microsoft have paid part of their “up to” amounts for Anthropic, but how much is undisclosed. Microsoft–OpenAI: $250B as signed in Oct 2025.",
-    "SoftBank: rent on data centers leased from SB Energy, which it controls; SB Energy’s estimate, due only once sites are built. Broadcom: chip leases, partly passed to financing firms.",
-    "Arrow width is to scale above $15B. Smaller amounts share a minimum width, which hides the pale “up to” amounts for Microsoft and AMD in Anthropic.",
-    "Excludes guarantees, deals paid in a supplier’s own shares (e.g. AMD–OpenAI), and investors with no direct sales deal found (e.g. Micron).",
-    "Source: SEC filings, SoftBank reports, and company announcements to Dec 16, 2026.",
-]):
-    text(90, 1945 + i * 40, s, 27, MUTED)
+text(90, 1948, '<tspan dy="-9" font-size="19">1</tspan><tspan dy="9"> Firm = paid or contractually committed, as signed, including convertible loans.</tspan>', 27, MUTED)
+notes = (
+    "Notes: Totals exclude pale amounts. Investments are mostly paid up front; spending runs for years. "
+    "Totals undercount: Nvidia and Microsoft have paid part of their “up to” amounts for Anthropic, but how much is undisclosed. "
+    "Microsoft–OpenAI is $250B as signed in Oct 2025. "
+    "SoftBank’s $427B is rent on data centers leased from SB Energy, which it controls; it is SB Energy’s estimate, due only once sites are built. "
+    "Broadcom’s $161.2B is chip leases, partly passed to financing firms. "
+    "Arrow width is to scale above $15B; smaller amounts share a minimum width, which hides the pale “up to” amounts for Microsoft and AMD in Anthropic. "
+    "Excludes guarantees, deals paid in a supplier’s own shares (e.g. AMD–OpenAI), and investors with no direct sales deal found (e.g. Micron).")
+source = "Source: SEC filings, SoftBank reports, and company announcements to Dec 16, 2026."
+bold = lambda s, word: s.replace(word, f'<tspan fill="{INK}" font-weight="700">{word}</tspan>')
+lines = textwrap.wrap(notes, 172, break_on_hyphens=False)
+for i, s in enumerate(lines):
+    text(90, 2016 + i * 38, bold(s, "Notes:"), 27, MUTED)
+text(90, 2016 + (len(lines) - 1) * 38 + 68, bold(source, "Source:"), 27, MUTED)
 
 font = base64.b64encode((HERE / "assets/InstrumentSans.ttf").read_bytes()).decode()
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="Instrument Sans, Helvetica, Arial, sans-serif">'
