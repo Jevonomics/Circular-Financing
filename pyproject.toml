@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "circular-financing"
+version = "0.1.0"
+description = "DebtRank stress test and market validation of the AI circular-financing network"
+requires-python = ">=3.11"
+dependencies = [
+  "anthropic", "httpx", "matplotlib", "networkx", "numpy", "pandas",
+  "plotly", "pydantic>=2", "python-dotenv", "pyvis", "pyyaml", "scipy", "yfinance",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools]
+packages = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
