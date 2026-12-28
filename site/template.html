@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI money loops</title>
+<meta name="claude:search" content="Interactive map of circular financing in the AI industry. Drag a slider to zoom out from OpenAI to its suppliers, their other customers, and longer loops. Green arrows show money or stock a supplier gives a customer, red arrows show spending promised back. Tap a company or arrow for amounts and sources. Network diagram, deal tracker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fdfcfa;--ink:#1c1b19;--mut:#66635f;--line:#d9d7d3;--in:#00b48d;--inS:#a6e0d2;--back:#ec4235;--backS:#f8bdb8;--inT:#007a60;--backT:#c42d21}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",Helvetica,Arial,sans-serif;overflow-x:clip}
+header,main,footer{max-width:1760px;margin:auto;padding-inline:max(16px,3vw)}
+header{padding-top:28px}
+h1{font-size:clamp(30px,4.2vw,50px);line-height:1.06;letter-spacing:-.025em;margin:0 0 10px;text-wrap:balance}
+h2{font-size:28px;letter-spacing:-.02em;line-height:1.15;margin:0 0 12px}
+h3{font-size:21px;margin:0 0 4px;letter-spacing:-.01em;line-height:1.25}
+p{margin:0 0 12px;max-width:68ch}a{color:inherit}
+header p{color:var(--mut);font-size:18px;font-weight:500}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;font-weight:500;margin:0 0 6px}
+.key span{display:flex;align-items:center;gap:8px}.key i{width:18px;height:18px;flex:none}
+.key .dot{height:0;border-top:3px dotted #a19e99;width:26px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:stretch;border-top:1px solid var(--line);margin-top:14px}
+.map{overflow-x:auto}
+svg#g{width:100%;height:min(78vh,940px);min-height:460px;display:block;touch-action:pan-y}
+aside{border-left:1px solid var(--line);padding:22px 0 22px 24px;max-height:min(78vh,940px);min-height:460px;overflow-y:auto}
+.tot{display:flex;gap:22px;margin:14px 0}.tot b{display:block;font-size:34px;line-height:1.05;letter-spacing:-.02em}.tot small,.mut{color:var(--mut);font-size:14px}
+.gi{color:var(--inT)}.gb{color:var(--backT)}
+aside p{font-size:15px}aside ul{list-style:none;margin:0;padding:0}aside li button{width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 0;font:inherit;font-size:15px;cursor:pointer;min-height:44px}aside li button:hover{text-decoration:underline}
+.x{border:1px solid var(--line);background:none;font:inherit;font-size:14px;padding:0 14px;min-height:44px;cursor:pointer;margin-bottom:14px}
+.ctl{border-block:1px solid var(--line);padding:16px 0 12px}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;margin:0;cursor:grab;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--ink)}
+input[type=range]::-moz-range-track{height:6px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-13px;border-radius:50%;background:var(--bg);border:6px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--bg);border:6px solid var(--ink)}
+.ticks{display:flex;justify-content:space-between;gap:4px}.ticks button{flex:0 1 20%;border:0;background:none;font:inherit;font-size:14px;line-height:1.25;color:var(--mut);padding:4px 2px;min-height:44px;cursor:pointer;text-align:center;font-weight:500}
+.ticks button:first-child{text-align:left}.ticks button:last-child{text-align:right}.ticks [aria-pressed=true]{color:var(--ink);font-weight:700}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.n{cursor:pointer}.e{cursor:pointer}.n text,.lab{font-family:inherit;pointer-events:none}.lab{paint-order:stroke;stroke:var(--bg);stroke-width:8px;stroke-linejoin:round;font-weight:700}.lab.mn{font-weight:600}
+g.dim{opacity:.12}
+section{padding-block:44px 8px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 48px}.two li{margin-bottom:8px}.two ul{padding-left:18px;margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mut)}td.r{white-space:nowrap;font-variant-numeric:tabular-nums}
+footer{padding-block:28px 48px;color:var(--mut);font-size:14px}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr);gap:0}aside{border-left:0;padding:18px 0;max-height:none;min-height:0}svg#g{height:56vh;min-height:340px;touch-action:pan-x pan-y}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ticks button{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8em}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;color:var(--mut)}td.r{white-space:normal}}
+.map{position:relative}
+#hb{position:absolute;z-index:2;display:flex;align-items:center;gap:14px;max-width:320px;padding:9px 10px 9px 16px;border:0;border-radius:12px;background:var(--ink);color:#fff;font:inherit;font-size:14px;line-height:1.3;text-align:left;cursor:pointer;transform:translate(-50%,-50%);box-shadow:0 6px 20px rgb(28 27 25/.28);animation:hb .16s ease-out}
+#hb[hidden]{display:none}#hb b{display:block;font-size:15px}#hb small{font-size:14px;color:#d9d7d3}
+#hb i{flex:none;font-style:normal;font-weight:700;background:#fff;color:var(--ink);border-radius:7px;padding:6px 10px}#hb:hover i{text-decoration:underline}
+@keyframes hb{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
+.halo{opacity:0;transition:opacity .15s}.e.hot .halo{opacity:.2}
+.n{transition:transform .16s ease-out}.n.hot,.n:focus-visible{--z:1.16}.n.hot circle{stroke:var(--ink);stroke-width:6}
+@media(prefers-reduced-motion:reduce){#hb{animation:none}.n,.halo{transition:none}}
+h4{font-size:15px;margin:16px 0 0}.tot>div{flex:1 1 0}.tot small{display:block;line-height:1.4}.tot h4+*{margin-top:6px}</style></head><body>
+<header><h1>AI’s biggest suppliers are funding their own customers</h1>
+<p>Drag the slider to zoom out from one AI lab and see how far the loops reach. Tap a company for its totals, or an arrow for the deal and its sources.</p></header>
+<main>
+<div class="key"><span><i style="background:var(--in)"></i>Supplier puts in</span><span><i style="background:var(--back)"></i>Customer promises back</span><span><i style="background:linear-gradient(90deg,var(--inS) 50%,var(--backS) 50%)"></i>Pale: conditional, estimated, or unconfirmed</span><span><i class="dot"></i>Amount undisclosed</span></div>
+<div class="app"><div class="map" id="map"><svg id="g" role="group" aria-label="Map of money flows between AI companies. Every deal is also listed in the table below."></svg><button id="hb" tabindex="-1" hidden></button></div><aside id="side" aria-live="polite"></aside></div>
+<div class="ctl"><input type="range" id="zoom" min="1" max="5" step="0.01" value="1" aria-label="How far to zoom out"><div class="ticks" id="ticks"></div></div>
+
+<section><h2>Every deal, with sources</h2><p class="mut">These are the deals I could document in filings, company announcements, or named news reports as of December 23, 2026. “Up to” marks amounts that are conditional, estimated, or unconfirmed. “Undisclosed” means I found no specific figure. Where a rough one has been given, such as “tens of billions,” tap the deal’s arrow to see it.</p>
+<table class="stack"><thead><tr><th>Supplier</th><th>Customer</th><th>Supplier puts in</th><th>Customer promises back</th><th>Sources</th></tr></thead><tbody id="tb"></tbody></table></section>
+<section class="two"><div><h2>How to read the numbers</h2><ul>
+<li><b>A two-way deal counts only if</b> a supplier gives a customer money, a loan, stock, or the right to buy stock, or rents computing from it, and that customer buys or uses the supplier’s products, sometimes through another company.</li>
+<li><b>Firm</b> means paid, earned, or contractually committed, as signed. Only firm amounts go in the totals.</li>
+<li><b>The two totals cover different deals.</b> Many deals have a firm amount on one side only, so don’t divide one by the other.</li>
+<li><b>Promises run for years.</b> Most last 5 to 15 years, and totals don’t subtract what has already been spent.</li>
+<li><b>Stock rights</b> are shown at the value companies gave them when granted. Some are worth far more now: AMD’s rose from $14 to $179 a share by September 2026.</li>
+<li><b>Arrow width is to scale</b> above about $21B. Smaller amounts share a minimum width.</li></ul></div>
+<div><h2>What’s left out, and why</h2><ul>
+<li><b>Guarantees.</b> Suppliers also promise to cover customers’ bills if they can’t pay: up to $118B at Nvidia, $72B at Broadcom, $48B at Google, and $8.5B at AMD. That is a risk, not money put in.</li>
+<li><b>Loans from unnamed equipment makers.</b> CoreWeave owed them $7.4B in September 2026, but doesn’t say who they are.</li>
+<li><b>Money going the same way twice.</b> Nvidia’s stakes in its own suppliers (Intel, Corning, Coherent, Lumentum, Marvell, and Nokia), Google’s stake in SpaceX, OpenAI’s loan to Cerebras, and Jane Street’s stake in CoreWeave all fund a seller, not a buyer.</li>
+<li><b>Support through a third company.</b> Nvidia’s $3B for SB Energy, which will host OpenAI on Nvidia chips, and Google’s backing of data centers rented for Anthropic.</li>
+<li><b>Payment terms.</b> The Financial Times reported that Nvidia gave Amazon up to 364 days to pay for chips. Neither company has confirmed it.</li>
+<li><b>Deals that ended or finished,</b> such as Credo’s stock rights for Amazon and Nvidia’s promise to rent CoreWeave’s unsold computing.</li>
+<li><b>Small stakes with no named purchase.</b> Nvidia joined 148 funding rounds in 2026, by Dealroom’s count. Most are not mapped. AMD and Oracle also hold stakes in Cohere, but no clear purchase in return was found.</li>
+<li><b>Takeovers.</b> Nvidia’s agreed purchase of Hugging Face, AMD’s of World Labs, SpaceX’s of Cursor, and Nvidia’s license deal with Poolside. Buying a company is not funding a customer.</li>
+<li><b>Announced, but not confirmed.</b> Broadcom’s reported financing for OpenAI’s chips, and the Saudi data center planned by xAI and Humain, which owns shares in SpaceX.</li>
+<li><b>Customers paying ahead.</b> Oracle expects $40B of prepayments and $45B of customers’ own hardware by May 2028. It doesn’t say whose.</li>
+<li><b>Whatever isn’t public.</b> Private companies such as OpenAI publish no accounts, so the real web is probably larger.</li></ul></div></section>
+</main><footer>Sources: SEC filings, company announcements, and news reports through December 23, 2026. Logos belong to their owners.</footer>
+<script>{
+const D=/*DATA*/,L=/*LOGOS*/;
+const P={"TSMC":[-405,525],"Microsoft":[-1018,416],"OpenAI":[-560,0],"SoftBank":[-1269,289],"Amazon":[116,821],"Nvidia":[170,-784],"AMD":[-971,-339],"Cerebras":[-874,669],"CoreWeave":[-969,-678],"Google":[1408,3],"Anthropic":[560,0],"Broadcom":[28,323],"Akamai":[746,596],"Micron":[810,352],"Samsung":[99,556],"SK Hynix":[1098,407],"RUM Group":[1144,-219],"ChronoScale":[467,459],"SpaceX":[560,-1290],"Meta":[-440,-500],"Nscale":[1155,176],"IREN":[1496,-1181],"Nebius":[-587,-1368],"G42":[-1245,891],"Crux AI":[1650,330],"Safe Superintelligence":[1466,-533],"Thinking Machines":[1045,-1451],"Mistral":[-899,-104],"Naver":[822,-1113],"Firmus":[1257,-956],"SharonAI":[30,-1198],"Lambda":[810,-527],"Yotta":[-634,-853],"Crusoe":[911,-771],"Together AI":[476,-1520],"TensorWave":[-1175,48],"Vultr":[-1384,-212],"Oracle":[191,-354],"TikTok US":[-182,63],"Reflection AI":[154,-1457],"Perplexity":[-864,-1244],"Cohere":[-258,-1279],"Wayve":[-598,504],"doubleAI":[-1139,-1113],"Marvell":[1101,733],"Qualcomm":[-371,1271],"Astera Labs":[192,1245],"Applied Opto":[540,1030],"Fabrinet":[-97,1195],"Applied Digital":[-1522,-962],"STMicro":[-270,630],"TD Synnex":[774,900],"Generac":[440,1290],"Flex":[-403,873],"Jabil":[-649,1111],"Core Scientific":[-1387,-450],"Bloom Energy":[985,-400],"Tesla":[1098,-1228],"Super Micro":[1192,-721],"Backblaze":[-1398,-697],"A10 Networks":[-1369,666]},BIG=new Set(['Nvidia','AMD','Microsoft','Amazon','Google','Broadcom','SoftBank','CoreWeave','SpaceX','Meta','Oracle','Nscale']);
+const cnt=(n,k)=>D.filter(d=>d.s==n&&(!k||d.step==k)).length;
+const S=[['OpenAI','Start with one lab. Each of these companies supplies OpenAI, in one case through others, and each has also given it, or agreed to give it, money, stock, or the right to buy stock.'],
+['+ Anthropic','Add the other big lab. Five suppliers, Microsoft, Amazon, Nvidia, AMD, and TSMC, have deals with both.'],
+['+ Other customers',`The same suppliers do this elsewhere. Nvidia alone has ${cnt('Nvidia',3)} more loops here, and most of those customers don’t say what they’ll spend in return.`],
+['+ Suppliers’ suppliers',`The giants are customers too. ${D.filter(d=>d.step==4&&d.c=='Amazon').length} chip, parts, and equipment makers have given Amazon the right to buy their stock, mostly earned by buying from them.`],
+['+ Longer loops','Some loops need a third company. Nvidia funds Anthropic and Nscale. Anthropic agrees to rent from Nscale, and Nscale buys Nvidia’s chips. Oracle sits in several of these. They are examples, not a full list.']];
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',svg=$('g'),R=n=>n=='OpenAI'||n=='Anthropic'?126:BIG.has(n)?100:60,K=.12,MIN=2.5;
+const usd=v=>v>=1?'$'+(+v.toFixed(1))+'B':'$'+Math.round(v*1000)+'M';
+const amt=(f,s,none)=>f&&s?`${usd(f)} + up to ${usd(s)}`:f?usd(f):s?`up to ${usd(s)}`:none;
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};
+const first={};for(const d of D)for(const c of[d.s,d.c])first[c]=Math.min(first[c]??9,d.step);
+let t=1,sel=null,raf=0;const E=[],N={};
+const ge=el('g',{},svg),gl=el('g',{},svg),gn=el('g',{},svg);
+// one curved arrow from circle a to circle b, bulging to its left
+function arrow(g,a,b,firm,soft,col,pale){
+ const[ax,ay]=P[a],[bx,by]=P[b],dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,th=Math.atan2(dy,dx),sp=.36,ra=R(a),rb=R(b)+3;
+ const p0=[ax+ra*Math.cos(th-sp),ay+ra*Math.sin(th-sp)],p1=[bx-rb*Math.cos(th+sp),by-rb*Math.sin(th+sp)];
+ const B=Math.min(90,l*.16),c=[(p0[0]+p1[0])/2+uy*B*.8,(p0[1]+p1[1])/2-ux*B*.8];
+ const draw=(w,f,dash)=>{let hx=p1[0]-c[0],hy=p1[1]-c[1];const h=Math.hypot(hx,hy);hx/=h;hy/=h;const hl=Math.max(17,w*.75),hw=Math.max(9,w*.5+9),q=[p1[0]-hx*hl,p1[1]-hy*hl];
+  el('path',{d:`M${p0}Q${c} ${q[0]+hx*2},${q[1]+hy*2}`,fill:'none',stroke:f,'stroke-width':w,...(dash?{'stroke-dasharray':'2 11','stroke-linecap':'round'}:{})},g);
+  el('path',{d:`M${p1}L${q[0]-hy*hw},${q[1]+hx*hw} ${q[0]+hy*hw},${q[1]-hx*hw}Z`,fill:f},g)};
+ el('path',{d:`M${p0}Q${c} ${p1}`,class:'halo',fill:'none',stroke:'#1c1b19','stroke-linecap':'round','stroke-width':Math.max(MIN,(firm+soft)*K)+20},g);
+ if(!firm&&!soft)draw(4,'#b5b2ad',1);else{if(soft)draw(Math.max(MIN,(firm+soft)*K)+(firm&&(firm+soft)*K<MIN+3?5:1),pale);if(firm)draw(Math.max(MIN+1,firm*K),col)}
+ el('path',{d:`M${p0}Q${c} ${p1}`,fill:'none',stroke:'transparent','stroke-width':34},g);
+ return k=>[0,1].map(i=>(1-k)*(1-k)*p0[i]+2*k*(1-k)*c[i]+k*k*p1[i])}
+// hover button: opens under the pointer on an arrow, or on the lower edge of a company's circle
+const hb=$('hb');let hot=null,hv=null,ht=0,mx=0,my=0;
+const unhover=()=>{clearTimeout(ht);hot?.classList.remove('hot');hot=hv=null;hb.hidden=true},leave=()=>{clearTimeout(ht);ht=setTimeout(unhover,140)};
+const short=(f,s)=>f?usd(f):s?'up to '+usd(s):'undisclosed';
+function hover(g,v){
+ const at=e=>{mx=e.clientX;my=e.clientY};
+ g.addEventListener('pointermove',at);g.addEventListener('pointerleave',leave);
+ g.addEventListener('pointerenter',e=>{if(e.pointerType!='mouse')return;at(e);clearTimeout(ht);if(hot==g&&v.n||sel&&(v.n?sel.n==v.n:sel.e==v.e))return;ht=setTimeout(()=>{
+  unhover();hot=g;hv=v;g.classList.add('hot');
+  if(v.n){const l=D.filter(d=>d.step<=Math.round(t)&&(d.s==v.n||d.c==v.n)).length;hb.innerHTML=`<span><b>${v.n}</b><small>${l} deal${l==1?'':'s'}</small></span><i>See totals</i>`}
+  else{const d=D[v.e];hb.innerHTML=`<span><b>${d.s} and ${d.c}</b><small>${d.step==5?'':short(d.inF,d.inS)+' in, '}${short(d.bF,d.bS)} back</small></span><i>See deal</i>`}
+  hb.hidden=false;const m=$('map'),q=m.getBoundingClientRect();let x=mx,y=my;
+  if(v.n){const c=g.querySelector('circle').getBoundingClientRect();x=c.left+c.width/2;y=c.bottom+hb.offsetHeight*.46}
+  const w=hb.offsetWidth/2+4,hh=hb.offsetHeight/2+4;
+  hb.style.left=Math.max(w,Math.min(q.width-w,x-q.left))+m.scrollLeft+'px';hb.style.top=Math.max(hh,Math.min(q.height-hh,y-q.top))+'px'},70)})}
+hb.onpointerenter=()=>clearTimeout(ht);hb.onpointerleave=leave;hb.onclick=()=>hv&&pick(hv);
+const put=[];
+D.forEach((d,i)=>{const g=el('g',{class:'e'},ge),lg=el('g',{},gl);el('title',{},g).textContent=`${d.s} and ${d.c}`;
+ const lab=(at,v,soft,c)=>{if(v<10)return;const s=(soft?'up to ':'')+usd(v),w=s.length*13+10;let best,bs=1e9;
+  // first spot along the arrow that clears other labels and circles
+  for(const k of[.5,.45,.55,.4,.6,.35,.65,.3,.7,.25,.75,.2,.8]){const p=at(k);let q=Math.abs(k-.5);for(const o of put)if(Math.abs(o[0]-p[0])<o[2]+w&&Math.abs(o[1]-p[1])<62)q+=5;for(const n in P){const dx=Math.max(0,Math.abs(P[n][0]-p[0])-w),dy=Math.max(0,Math.abs(P[n][1]-p[1])-24);if(Math.hypot(dx,dy)<R(n)+6)q+=7;if(R(n)<70&&Math.abs(P[n][0]-p[0])<w+95&&Math.abs(P[n][1]+108-p[1])<74)q+=6}if(q<bs){bs=q;best=p}}
+  put.push([...best,w]);const x=el('text',{x:best[0],y:best[1],dy:'.35em','text-anchor':'middle',class:'lab',fill:c},lg);x.textContent=s};
+ if(d.step<5)lab(arrow(g,d.s,d.c,d.inF,d.inS,'var(--in)','var(--inS)'),d.inF||d.inS,!d.inF,'var(--inT)');
+ lab(arrow(g,d.c,d.s,d.bF,d.bS,'var(--back)','var(--backS)'),d.bF||d.bS,!d.bF,'var(--backT)');
+ g.onclick=()=>pick({e:i});hover(g,{e:i});E.push({g,lg,d})});
+for(const n in P){const[x,y]=P[n],r=R(n),hub=r>110,g=el('g',{class:'n',tabindex:0,role:'button','aria-label':n+', show deals'},gn),f=hub?'#fff':'#1c1b19';
+ el('circle',{cx:x,cy:y,r,fill:hub?'#1c1b19':'#fff',stroke:hub?'none':'#d9d7d3','stroke-width':3},g);
+ const G=L[n],big=BIG.has(n)||hub;
+ // logo centered at cx,cy inside a w by h space
+ const logo=(cx,cy,w,h)=>{if(G.d)el('path',{d:G.d,'fill-rule':G.r,fill:f,transform:`translate(${cx-h/2} ${cy-h/2}) scale(${h/24})`},g);
+  else el('image',{href:G.i,x:cx-w/2,y:cy-h/2,width:w,height:h,preserveAspectRatio:G.t?'xMidYMid slice':'xMidYMid meet',...(G.t?{style:`clip-path:${big?'inset(0 round 14px)':'circle(50%)'}`}:{})},g)};
+ if(big&&G){const s=hub?92:70;logo(x,y-18,G.t?s:110,s);const q=el('text',{x,y:y+(hub?68:n.length>7?52:56),'text-anchor':'middle','font-size':hub?35:n.length>7?28:31,'font-weight':600,fill:f},g);q.textContent=n}
+ else if(!BIG.has(n)){const w=n.split(' ');if(G){if(G.t)logo(x,y,117,117);else logo(x,y,86,G.d?(n=='Samsung'||n=='Super Micro'?96:70):66)}else el('text',{x,y,dy:'.35em','text-anchor':'middle','font-size':n.length>8?36:34,'font-weight':700,fill:f},g).textContent=n[0]=='S'?'SSI':n.split(' ')[0];w.forEach((q,i)=>{const e=el('text',{x,y:y+r+6,dy:(i+.85)+'em','text-anchor':'middle','font-weight':600,fill:'#1c1b19',class:'lab mn'},g);e.textContent=q})}
+ else{const w=n.split(' ');w.forEach((s,i)=>{const q=el('text',{x,y:y+11+(i-(w.length-1)/2)*36,'text-anchor':'middle','font-size':s.length>8?33:36,'font-weight':700,fill:f},g);q.textContent=s})}
+ g.onclick=()=>pick({n});g.style.transformOrigin='0 0';g.style.transform=`translate(${x}px,${y}px) scale(var(--z,1)) translate(${-x}px,${-y}px)`;hover(g,{n});g.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick({n})}};N[n]=g}
+const box=s=>{let a=[1e9,1e9,-1e9,-1e9];for(const n in P)if(first[n]<=s){const[x,y]=P[n],r=R(n)+26,m=R(n)<70?90:0,mx=m&&n.length>14?165:m;a=[Math.min(a[0],x-r-mx),Math.min(a[1],y-r),Math.max(a[2],x+r+mx),Math.max(a[3],y+r+m)]}return a};
+function paint(){
+ unhover();
+ const lo=Math.floor(t),hi=Math.min(5,lo+1),k=t-lo,a=box(lo),b=box(hi),v=a.map((q,i)=>q+(b[i]-q)*k);svg.setAttribute('viewBox',`${v[0]} ${v[1]} ${v[2]-v[0]} ${v[3]-v[1]}`);
+ const m=$('map'),mw=m.clientWidth;if(mw<560){const at=(m.scrollLeft+mw/2)/(m.scrollWidth||1);svg.style.width=mw+(1450-mw)*Math.min(1,(t-1)/2)+'px';m.scrollLeft=(t>1?at:.5)*m.scrollWidth-mw/2}else svg.style.width='';
+ const px=Math.min(svg.clientWidth/(v[2]-v[0]),svg.clientHeight/(v[3]-v[1]))||.4;gl.setAttribute('font-size',Math.min(72,Math.max(24,(px<.24?11.5:13.5)/px)));gn.setAttribute('font-size',Math.min(54,Math.max(26,13/px)));gl.style.display=px<.13&&!sel?'none':'';
+ const op=s=>Math.max(0,Math.min(1,(t-s+1)*1.6-.6)),on=d=>!sel||(sel.n?d.s==sel.n||d.c==sel.n:D[sel.e]==d),near=new Set();
+ E.forEach(({g,lg,d})=>{const o=op(d.step),y=on(d);if(y&&o>.5){near.add(d.s);near.add(d.c)}for(const z of[g,lg]){z.style.opacity=y?o:o*.1;z.style.display=o?'':'none'}g.style.pointerEvents=o>.5?'':'none'});
+ for(const n in N){const o=op(first[n]);N[n].style.opacity=!sel||near.has(n)?o:o*.25;N[n].style.display=o?'':'none'}
+ const s=Math.round(t);[...$('ticks').children].forEach((b,i)=>b.setAttribute('aria-pressed',i+1==s));$('zoom').value=t;$('zoom').setAttribute('aria-valuetext',S[s-1][0])}
+const src=(u,w)=>(u||'').split(' ; ').filter(Boolean).map((x,i,a)=>`<a href="${x}" target="_blank" rel="noopener">${w}${a.length>1?' '+(i+1):''}</a>`);
+let shown='';
+function side(force){const s=Math.round(t),key=s+JSON.stringify(sel);if(key==shown&&!force)return;shown=key;let h='';const vis=D.filter(d=>d.step<=s);
+ if(sel?.e!=null){const d=D[sel.e],three=d.step==5;h=`<button class="x" id="cl">Back to overview</button><h3>${d.s} and ${d.c}</h3>`+(three?'':`<div class="tot"><div><b class="gi">${amt(d.inF,d.inS,'Undisclosed')}</b><small>${d.s} puts in (${d.k})</small></div></div><p>${d.id}</p>`)+`<div class="tot"><div><b class="gb">${amt(d.bF,d.bS,'Undisclosed')}</b><small>${d.c} promises to spend with ${d.s}</small></div></div><p>${d.bd}</p>${three?`<p>${d.id}</p>`:''}<p class="mut">${[...src(d.iu,'Money-in source'),...src(d.bu,'Spending source')].join(' · ')}</p>`}
+ else if(sel?.n){const l=vis.filter(d=>d.s==sel.n||d.c==sel.n);const n=sel.n,sum=(x,k)=>x.reduce((a,d)=>a+d[k],0),buy=l.filter(d=>d.c==n),sell=l.filter(d=>d.s==n);
+  // one block of totals per role: firm amounts large, the rest underneath
+  const cell=(x,f,s,c,w)=>{const F=sum(x,f),Q=sum(x,s),u=x.filter(d=>!d[f]&&!d[s]&&!(f=='inF'&&d.step==5)).length;return`<div><b class="${c}"${F?'':' style="font-size:22px;line-height:1.6"'}>${F?usd(F):Q?'up to '+usd(Q):'Undisclosed'}</b><small>${F?'firm, ':Q?'not firm, ':''}${w}</small>${F&&Q?`<small>+ up to ${usd(Q)} not firm</small>`:''}${u&&(F||Q)?`<small>+ ${u} undisclosed</small>`:''}</div>`};
+  const role=(x,h,i,b)=>x.length?`<h4>${h}</h4><div class="tot">${cell(x,'inF','inS','gi',i)}${cell(x,'bF','bS','gb',b)}</div>`:'';
+  h=`<button class="x" id="cl">Back to overview</button><h3>${n}</h3>`+role(buy,`As a customer of ${buy.length} compan${buy.length==1?'y':'ies'}`,`put into ${n}`,`${n} promises back`)+role(sell,`As a supplier to ${sell.length} compan${sell.length==1?'y':'ies'}`,`${n} puts in`,`promised to ${n}`)+`<ul>`+l.map(d=>{const o=d.s==sel.n?d.c:d.s;return`<li><button data-e="${D.indexOf(d)}"><b>${o}</b> (${d.s==sel.n?'customer':'supplier'})<br>${d.step==5?'':`<span class="gi">${amt(d.inF,d.inS,'undisclosed')} in</span>, `}<span class="gb">${amt(d.bF,d.bS,'undisclosed')} back</span></button></li>`}).join('')+'</ul>'}
+ else{const f=k=>vis.reduce((a,d)=>a+d[k],0),two=vis.filter(d=>d.step<5).length,co=new Set(vis.flatMap(d=>[d.s,d.c])).size;
+ h=`<h3>${S[s-1][0].replace('+ ','')}</h3><p>${S[s-1][1]}</p><div class="tot"><div><b class="gi">$${Math.round(f('inF'))}B</b><small>firm money and stock put in</small></div><div><b class="gb">$${Math.round(f('bF'))}B</b><small>firm spending promised back</small></div></div><p class="mut">${two} two-way deals${s==5?` and ${vis.length-two} one-way contracts`:''} across ${co} companies. Totals leave out pale and undisclosed amounts and cover different deals, so don’t divide them.</p>`+(s==5?`<button class="x" id="tri">Show one three-company loop</button>`:'')}
+ $('side').innerHTML=h;$('side').scrollTop=0;if($('cl'))$('cl').onclick=()=>pick(null);if($('tri'))$('tri').onclick=tri;$('side').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>pick({e:+b.dataset.e}))}
+function tri(){const T=['Nvidia','Anthropic','Nscale'];E.forEach(({g,lg,d})=>{const y=T.includes(d.s)&&T.includes(d.c);g.style.opacity=lg.style.opacity=y?1:.06});for(const n in N)N[n].style.opacity=T.includes(n)?1:.15;
+ $('side').innerHTML=`<button class="x" id="cl">Back to overview</button><h3>A three-company loop</h3><p><b>Nvidia funds both.</b> It paid <b class="gi">$10B</b> for Anthropic shares and committed about <b class="gi">$3.4B</b> to Nscale.</p><p><b>Anthropic rents from Nscale.</b> It agreed to spend <b class="gb">up to $44.6B</b> on computing that runs on Nvidia chips, if Nscale finds financing and delivers.</p><p><b>Nscale buys equipment.</b> It had ordered <b class="gb">$24B</b> by June 2026. Nvidia is its main chipmaker, but Nscale doesn’t say how much goes to Nvidia.</p><p class="mut">This shows how the money can travel, not that any dollar made the full trip.</p>`;shown='tri';$('cl').onclick=()=>pick(null)}
+function pick(v){sel=v;paint();side(1)}
+function go(to){cancelAnimationFrame(raf);const a=t,s=performance.now(),d=matchMedia('(prefers-reduced-motion:reduce)').matches?1:700*Math.min(2,Math.max(.4,Math.abs(to-a)));if(sel)sel=null;
+ const f=n=>{const k=Math.min(1,Math.max(0,(n-s)/d)),q=k<.5?2*k*k:1-2*(1-k)*(1-k);t=a+(to-a)*q;if(k==1)t=to;paint();side();if(k<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+$('ticks').innerHTML=S.map((s,i)=>`<button data-i="${i+1}">${s[0]}</button>`).join('');
+[...$('ticks').children].forEach(b=>b.onclick=()=>go(+b.dataset.i));
+$('zoom').oninput=e=>{cancelAnimationFrame(raf);t=+e.target.value;sel=null;paint();side()};
+$('zoom').onchange=e=>go(Math.round(+e.target.value));
+$('zoom').onkeydown=e=>{const m={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(m){e.preventDefault();go(Math.max(1,Math.min(5,Math.round(t)+m)))}};
+$('tb').innerHTML=D.map(d=>`<tr><td data-l="Supplier"><b>${d.s}</b></td><td data-l="Customer">${d.c}</td><td class="r" data-l="Puts in">${d.step==5?'None found':amt(d.inF,d.inS,'Undisclosed')}</td><td class="r" data-l="Promises back">${amt(d.bF,d.bS,'Undisclosed')}</td><td data-l="Sources">${[...src(d.iu,'Money in'),...src(d.bu,'Spending')].join(', ')}</td></tr>`).join('');
+const ro=new ResizeObserver(()=>paint());
+const start=s=>{const h=+location.hash.replace('#step-','');t=s?.t||(h>=1&&h<=5?h:1);paint();side(1);ro.observe(svg)};
+window.claude?.hot?.snapshot?.(()=>({t:Math.round(t)}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start();
+}</script></body></html>

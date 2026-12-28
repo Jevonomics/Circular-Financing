@@ -20,7 +20,14 @@ Big tech and chip companies invest in AI labs, and those labs then commit to buy
 - It covers only OpenAI and Anthropic. It leaves out suppliers where no investment was found (Oracle–OpenAI), deals paid in a supplier's own shares (AMD, Cerebras, and CoreWeave with OpenAI), and investors with no direct sales deal found (Micron and TSMC with Anthropic).
 - Microsoft's $250B is the amount signed in October 2025. The partnership was amended in April 2026 and no filing restates the figure. Microsoft's July 2026 results (commercial backlog of $678B, up 84%, or up 25% without OpenAI) imply that at least $217B was still under contract.
 
-## Data
+## The wider map
+The chart above covers seven investors in two labs. The rest of the project maps 87 deals across 61 companies, up to 23 December 2026: 74 two-way deals and 13 one-way contracts that are part of longer loops. Its totals are larger because it covers more deals.
+
+- **Interactive map:** [AI money loops](https://claude.ai/artifact/NtZ8gyHztAa71dWhwShC3q), built from [data/loops.csv](data/loops.csv) by `python site/build.py`
+- **Still images:** [the full landscape](article/landscape.png), [OpenAI and Anthropic](article/labs.png), and [who gives stock and who gets it](article/stock.png), drawn by `python article_charts.py`, plus [a comparison of suppliers](article/table.png), drawn by `python article_table.py`
+- **Film:** the code for an animated version, a stone fountain, is in [film/](film)
+
+## Data for the chart above
 Every amount, with its source and caveats, is in [data/deals.csv](data/deals.csv). Amounts come from SEC filings, SoftBank reports, and company announcements up to 16 December 2026. The pairs were first picked from Navid Abdollahzadeh's [Circular AI Deals](https://github.com/Navid-A-08/Circular-AI-Deals) database (CC BY 4.0).
 
 To redraw: `python chart.py` (uses Google Chrome to save the PNG). Logos are from [Simple Icons](https://simpleicons.org), except Google's (from Wikimedia Commons, recolored) and simple drawings of Microsoft's and SoftBank's, and are trademarks of their owners. The font is Instrument Sans (Open Font License).
