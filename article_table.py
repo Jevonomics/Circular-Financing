@@ -13,7 +13,7 @@ if brief.exists():
                       sum(x[4] != "n/a" for x in r), sum(x[4] != "n/a" and float(x[4][:-1]) > 1 for x in r))
     assert stat(rows(g)) == (21, 5, 8, 13, 13) and stat(rows(n)) == (10, 39.5, 0, 7, 1), (stat(rows(g)), stat(rows(n)))
 
-W, H, M, C1, C2 = 1800, 1130, 80, 1210, 1560
+W, H, M, C1, C2 = 1800, 1090, 80, 1210, 1560
 add(f'<rect width="{W}" height="{H}" fill="{d.BG}"/>')
 text(M, 118, "Suppliers that pay in stock are", 64, INK, 700)
 text(M, 192, "chasing orders bigger than they are", 64, INK, 700)
@@ -33,8 +33,7 @@ for a, b, v, w in (("Typical operating margin", "Profit kept from each dollar of
     y += 168
 y = 905
 for l in ("Typical = median. Counts cover only companies with comparable figures. Many promises are the most a customer might spend,",
-          "over several years, not firm orders. The companies that don’t give stock are also much larger. SoftBank isn’t compared; its",
-          "company SB Energy gave OpenAI rights to SB Energy shares.",):
+          "over several years, not firm orders. The companies that don’t give stock are also much larger.",):
     text(M, y, l, 27, MUTED); y += 40
-text(M, y + 28, "Source: company filings, mostly for the latest 12 months; deals mapped through Dec 23, 2026.", 27, MUTED)
+text(M, y + 28, '<tspan font-weight="700">Source:</tspan> company filings, mostly for the latest 12 months; deals mapped through Dec 23, 2026.', 27, MUTED)
 save("article/table", W, H)
